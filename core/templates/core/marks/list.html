@@ -1,0 +1,144 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Marks{% endblock %}
+{% block page_title %}Marks (Read Only){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">
+        <i class="bi bi-lock me-1"></i>
+        Marks are <strong>read-only</strong> on this page. Edit from
+        <a href="{% url 'student_list' %}">Student Details</a>.
+    </p>
+    <a href="{% url 'marks_export' %}" class="btn btn-success">
+        <i class="bi bi-download me-1"></i> Export CSV
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control border-start-0"
+                           placeholder="Search student name or roll number..."
+                           value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="lab" class="form-select">
+                    <option value="">All Labs</option>
+                    {% for lab in labs %}
+                    <option value="{{ lab.id }}" {% if lab_filter == lab.id|stringformat:"d" %}selected{% endif %}>
+                        {{ lab.lab_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-filter me-1"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Marks Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if marks_page %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Student Name</th>
+                        <th>Roll No</th>
+                        <th>Lab</th>
+                        <th>Assigned Question</th>
+                        <th class="text-center">Write Up</th>
+                        <th class="text-center">Execution</th>
+                        <th class="text-center">Viva</th>
+                        <th class="text-center">Total</th>
+                        <th>Faculty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in marks_page %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">{{ item.mark.student.name }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ item.mark.student.roll_no }}</span>
+                        </td>
+                        <td>{{ item.mark.lab.lab_name }}</td>
+                        <td>
+                            {% if item.assigned_question %}
+                            <span class="badge bg-warning-subtle text-warning">Q{{ item.assigned_question.question_number }}</span>
+                            <small class="text-muted">{{ item.assigned_question.question_text|truncatewords:8 }}</small>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">{{ item.mark.writeup_marks }}</td>
+                        <td class="text-center">{{ item.mark.execution_marks }}</td>
+                        <td class="text-center">{{ item.mark.viva_marks }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-primary fs-6">{{ item.mark.total_marks }}</span>
+                        </td>
+                        <td>
+                            {% if item.mark.faculty %}
+                            {{ item.mark.faculty.faculty_name }}
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if marks_page.has_other_pages %}
+        <div class="card-footer bg-transparent border-0 d-flex justify-content-center py-3">
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if marks_page.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ marks_page.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if lab_filter %}&lab={{ lab_filter }}{% endif %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% for num in marks_page.paginator.page_range %}
+                    <li class="page-item {% if marks_page.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if lab_filter %}&lab={{ lab_filter }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% if marks_page.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ marks_page.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if lab_filter %}&lab={{ lab_filter }}{% endif %}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3 mb-0">No marks recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

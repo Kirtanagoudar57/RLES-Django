@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Assign Experiments{% endblock %}
+{% block page_title %}Experiment Assigning{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <h5 class="mb-1">
+                    <i class="bi bi-shuffle me-2 text-primary"></i>
+                    Random Experiment Assignment
+                </h5>
+                <p class="text-muted mb-0">
+                    Select a lab and randomly assign questions to all students in
+                    <strong>{{ user.subject_name }}</strong> · {{ user.semester_year }} · {{ user.branch }}
+                </p>
+            </div>
+            <div class="card-body">
+                {% if labs %}
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="labSelect" class="form-label fw-semibold">
+                            <i class="bi bi-journal-code me-1"></i> Select Lab
+                        </label>
+                        <select name="lab_id" id="labSelect" class="form-select form-select-lg" required>
+                            <option value="" disabled selected>— Choose a Lab —</option>
+                            {% for lab in labs %}
+                            <option value="{{ lab.id }}">
+                                {{ lab.lab_name }} ({{ lab.date_of_conduct|date:"d M Y" }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info border-0">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>How it works:</strong> Each student will be randomly assigned one question from the selected lab.
+                        Students who already have an assignment for this lab will be skipped.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-shuffle me-2"></i> Assign Experiments
+                    </button>
+                </form>
+
+                {% if assignment_results %}
+                <div class="mt-5">
+                    <h5 class="mb-3 border-bottom pb-2 text-success">
+                        <i class="bi bi-table me-2"></i> Assignment Result Table
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Lab</th>
+                                    <th>Assigned Question</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exp in assignment_results %}
+                                <tr>
+                                    <td class="fw-semibold">{{ exp.student.roll_no }}</td>
+                                    <td>{{ exp.student.name }}</td>
+                                    <td>{{ exp.lab.lab_name }}</td>
+                                    <td>Q{{ exp.assigned_question.question_number }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-journal-x text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">No labs available. Create a lab first.</p>
+                    <a href="{% url 'lab_add' %}" class="btn btn-primary">
+                        <i class="bi bi-journal-plus me-1"></i> Create Lab
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="row g-3 mt-3">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">
+                            <i class="bi bi-people me-1"></i> Students
+                        </h6>
+                        <p class="mb-0 text-muted small">
+                            All students matching your semester, branch, and subject will receive assignments.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i> No Duplicates
+                        </h6>
+                        <p class="mb-0 text-muted small">
+                            If a student already has an experiment for a lab, they will be safely skipped.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment History -->
+        {% if recent_assignments %}
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                <h6 class="mb-0 text-muted fw-bold">
+                    <i class="bi bi-clock-history me-1"></i> Recent Assignments
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover text-muted mb-0">
+                        <thead>
+                            <tr>
+                                <th>Assignment Date</th>
+                                <th>Lab Name</th>
+                                <th>Number of Students Assigned</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lab in recent_assignments %}
+                            <tr>
+                                <td>{{ lab.date_of_conduct|date:"d M Y" }}</td>
+                                <td>{{ lab.lab_name }}</td>
+                                <td>{{ lab.student_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

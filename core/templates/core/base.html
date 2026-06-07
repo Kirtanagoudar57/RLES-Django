@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RLES — Random Lab Evaluation System for college lab management">
+    <title>{% block title %}RLES{% endblock %} — Random Lab Evaluation System</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SIDEBAR -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>RLES</span>
+            </div>
+            <small class="text-muted d-block px-3">Lab Evaluation System</small>
+        </div>
+
+        <div class="sidebar-faculty-info">
+            <div class="faculty-avatar">
+                <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="faculty-details">
+                <strong>{{ user.faculty_name }}</strong>
+                <small>{{ user.subject_name }}</small>
+                <small>{{ user.semester_year }} · {{ user.branch }}</small>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'student_list' %}" class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-people"></i>
+                    <span>Students Data</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'lab_list' %}" class="nav-link {% if 'lab' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-journal-code"></i>
+                    <span>All Labs</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'experiment_assign' %}" class="nav-link {% if 'experiment' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-shuffle"></i>
+                    <span>Experiment Assigning</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'marks_list' %}" class="nav-link {% if request.resolver_match.url_name == 'marks_list' %}active{% endif %}">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Marks</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'all_students_marks' %}" class="nav-link {% if request.resolver_match.url_name == 'all_students_marks' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>All Students Marks</span>
+                </a>
+            </li>
+            <li class="nav-divider"></li>
+            <li class="nav-item">
+                <a href="{% url 'logout' %}" class="nav-link text-danger">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- MAIN CONTENT -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="btn btn-link sidebar-toggle d-lg-none" onclick="toggleSidebar()">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <h5 class="topbar-title mb-0">{% block page_title %}Dashboard{% endblock %}</h5>
+            <div class="topbar-right">
+                <span class="badge bg-primary-subtle text-primary">
+                    <i class="bi bi-calendar3"></i> {{ user.semester_year }}
+                </span>
+            </div>
+        </header>
+
+        <!-- Toast Messages -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">
+            {% for message in messages %}
+            <div class="toast show align-items-center text-bg-{{ message.tags|default:'info' }} border-0" role="alert" data-bs-autohide="true" data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+                        {% elif message.tags == 'error' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+                        {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+                        {{ message }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Page Content -->
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    {% else %}
+    <!-- Non-authenticated content (login/signup) -->
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

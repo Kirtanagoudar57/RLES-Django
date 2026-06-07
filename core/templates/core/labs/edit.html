@@ -1,0 +1,145 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Edit Lab{% endblock %}
+{% block page_title %}Edit Lab: {{ lab.lab_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'lab_list' %}" class="btn btn-outline-secondary btn-sm me-3">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil me-2 text-warning"></i>
+                        Edit Lab
+                    </h5>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if form.errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Please correct the errors below.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+
+                <form method="POST" id="labForm" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_lab_name" class="form-label">
+                                Lab Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.lab_name }}
+                            {% if form.lab_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.lab_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_date_of_conduct" class="form-label">
+                                Date of Conduct <span class="text-danger">*</span>
+                            </label>
+                            {{ form.date_of_conduct }}
+                            {% if form.date_of_conduct.errors %}
+                            <div class="invalid-feedback d-block">{{ form.date_of_conduct.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Dynamic Questions -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">
+                            <i class="bi bi-question-circle me-2 text-warning"></i>
+                            Lab Questions
+                        </h6>
+                        <button type="button" class="btn btn-sm btn-outline-success" id="addQuestionBtn">
+                            <i class="bi bi-plus-circle me-1"></i> Add Question
+                        </button>
+                    </div>
+
+                    <div id="questionsContainer">
+                        {% for question in questions %}
+                        <div class="question-item mb-3" data-index="{{ forloop.counter }}">
+                            <div class="input-group">
+                                <span class="input-group-text bg-primary text-white fw-semibold">Q{{ forloop.counter }}</span>
+                                <input type="text" name="question_text" class="form-control"
+                                       placeholder="Enter question text..." value="{{ question.question_text }}" required>
+                                <button type="button" class="btn btn-outline-danger remove-question-btn" {% if questions|length <= 1 %}style="display:none;"{% endif %}>
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'lab_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i> Update Lab
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('questionsContainer');
+    const addBtn = document.getElementById('addQuestionBtn');
+    let questionCount = {{ questions|length }};
+
+    function updateRemoveButtons() {
+        const items = container.querySelectorAll('.question-item');
+        items.forEach((item, idx) => {
+            const removeBtn = item.querySelector('.remove-question-btn');
+            removeBtn.style.display = items.length > 1 ? 'block' : 'none';
+            // Update label
+            item.querySelector('.input-group-text').textContent = 'Q' + (idx + 1);
+        });
+    }
+
+    addBtn.addEventListener('click', function() {
+        questionCount++;
+        const div = document.createElement('div');
+        div.className = 'question-item mb-3';
+        div.setAttribute('data-index', questionCount);
+        div.innerHTML = `
+            <div class="input-group">
+                <span class="input-group-text bg-primary text-white fw-semibold">Q${questionCount}</span>
+                <input type="text" name="question_text" class="form-control"
+                       placeholder="Enter question text..." required>
+                <button type="button" class="btn btn-outline-danger remove-question-btn">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+        updateRemoveButtons();
+
+        // Focus new input
+        div.querySelector('input').focus();
+    });
+
+    container.addEventListener('click', function(e) {
+        const removeBtn = e.target.closest('.remove-question-btn');
+        if (removeBtn) {
+            removeBtn.closest('.question-item').remove();
+            updateRemoveButtons();
+        }
+    });
+});
+</script>
+{% endblock %}

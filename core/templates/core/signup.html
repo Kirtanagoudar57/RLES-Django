@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <h2>RLES</h2>
+            <p class="text-muted">Random Lab Evaluation System</p>
+        </div>
+
+        <h5 class="mb-4 text-center">Faculty Registration</h5>
+
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {% if form.non_field_errors %}
+                {{ form.non_field_errors.0 }}
+            {% else %}
+                Please correct the errors below.
+            {% endif %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_faculty_name" class="form-label">
+                    <i class="bi bi-person me-1"></i> Faculty Name
+                </label>
+                {{ form.faculty_name }}
+                {% if form.faculty_name.errors %}
+                <div class="invalid-feedback d-block">{{ form.faculty_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_subject_name" class="form-label">
+                    <i class="bi bi-book me-1"></i> Subject Name <small class="text-muted">(unique)</small>
+                </label>
+                {{ form.subject_name }}
+                {% if form.subject_name.errors %}
+                <div class="invalid-feedback d-block">{{ form.subject_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="id_semester_year" class="form-label">
+                        <i class="bi bi-calendar3 me-1"></i> Semester-Year
+                    </label>
+                    {{ form.semester_year }}
+                    {% if form.semester_year.errors %}
+                    <div class="invalid-feedback d-block">{{ form.semester_year.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="id_branch" class="form-label">
+                        <i class="bi bi-diagram-3 me-1"></i> Branch
+                    </label>
+                    {{ form.branch }}
+                    {% if form.branch.errors %}
+                    <div class="invalid-feedback d-block">{{ form.branch.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password" class="form-label">
+                    <i class="bi bi-lock me-1"></i> Password
+                </label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="id_confirm_password" class="form-label">
+                    <i class="bi bi-lock-fill me-1"></i> Confirm Password
+                </label>
+                {{ form.confirm_password }}
+                {% if form.confirm_password.errors %}
+                <div class="invalid-feedback d-block">{{ form.confirm_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                <i class="bi bi-person-plus me-2"></i> Create Account
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                Already have an account?
+                <a href="{% url 'login' %}" class="text-primary fw-semibold">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+
+{% block title %}All Students Marks{% endblock %}
+{% block page_title %}All Students Marks{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-primary">
+            <div class="stats-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ stats.total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-success">
+            <div class="stats-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ stats.avg_marks }}</h3>
+                <p>Average Marks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-info">
+            <div class="stats-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ stats.max_marks }}</h3>
+                <p>Highest Marks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-warning">
+            <div class="stats-icon">
+                <i class="bi bi-arrow-down-circle-fill"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ stats.min_marks }}</h3>
+                <p>Lowest Marks</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Consolidated Marks Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 pt-4">
+        <h6 class="mb-0">
+            <i class="bi bi-table me-2"></i>
+            Consolidated Marks Across All Labs
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        {% if marks_data %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Student</th>
+                        <th>Lab</th>
+                        <th>Question Assigned</th>
+                        <th class="text-center">Write Up</th>
+                        <th class="text-center">Execution</th>
+                        <th class="text-center">Viva</th>
+                        <th class="text-center">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in marks_data %}
+                    <tr>
+                        <td class="ps-4 text-muted">{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ item.mark.student.name }}</strong>
+                            <br>
+                            <small class="text-muted">{{ item.mark.student.roll_no }}</small>
+                        </td>
+                        <td>{{ item.mark.lab.lab_name }}</td>
+                        <td>
+                            {% if item.assigned_question %}
+                            <span class="badge bg-warning-subtle text-warning">Q{{ item.assigned_question.question_number }}</span>
+                            <small>{{ item.assigned_question.question_text|truncatewords:8 }}</small>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">{{ item.mark.writeup_marks }}</td>
+                        <td class="text-center">{{ item.mark.execution_marks }}</td>
+                        <td class="text-center">{{ item.mark.viva_marks }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-primary fs-6">{{ item.mark.total_marks }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3 mb-0">No marks recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

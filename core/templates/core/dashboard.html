@@ -1,0 +1,131 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Analytics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-primary">
+            <div class="stats-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-success">
+            <div class="stats-icon">
+                <i class="bi bi-journal-code"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ total_labs }}</h3>
+                <p>Total Labs</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-warning">
+            <div class="stats-icon">
+                <i class="bi bi-shuffle"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ total_experiments }}</h3>
+                <p>Experiments Assigned</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stats-card stats-card-info">
+            <div class="stats-icon">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stats-info">
+                <h3>{{ avg_marks }}</h3>
+                <p>Average Marks</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4">
+    <div class="col-md-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+                <div class="quick-action-icon bg-primary-subtle text-primary mb-3">
+                    <i class="bi bi-person-plus-fill fs-1"></i>
+                </div>
+                <h5 class="card-title">Add Students</h5>
+                <p class="card-text text-muted">Register new students for your subject.</p>
+                <a href="{% url 'student_add' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Add Student
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+                <div class="quick-action-icon bg-success-subtle text-success mb-3">
+                    <i class="bi bi-journal-plus fs-1"></i>
+                </div>
+                <h5 class="card-title">Create Lab</h5>
+                <p class="card-text text-muted">Create a new lab with experiment questions.</p>
+                <a href="{% url 'lab_add' %}" class="btn btn-success">
+                    <i class="bi bi-plus-circle me-1"></i> Create Lab
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center py-5">
+                <div class="quick-action-icon bg-warning-subtle text-warning mb-3">
+                    <i class="bi bi-shuffle fs-1"></i>
+                </div>
+                <h5 class="card-title">Assign Experiments</h5>
+                <p class="card-text text-muted">Randomly assign questions to students.</p>
+                <a href="{% url 'experiment_assign' %}" class="btn btn-warning text-dark">
+                    <i class="bi bi-shuffle me-1"></i> Assign
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Faculty Info Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Faculty Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <small class="text-muted">Faculty Name</small>
+                        <p class="fw-semibold mb-0">{{ user.faculty_name }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Subject</small>
+                        <p class="fw-semibold mb-0">{{ user.subject_name }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Semester-Year</small>
+                        <p class="fw-semibold mb-0">{{ user.semester_year }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Branch</small>
+                        <p class="fw-semibold mb-0">{{ user.branch }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ lab.lab_name }}{% endblock %}
+{% block page_title %}Lab Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- Lab Info Card -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'lab_list' %}" class="btn btn-outline-secondary btn-sm me-3">
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                        <div>
+                            <h5 class="mb-0">
+                                <i class="bi bi-journal-code me-2 text-primary"></i>
+                                {{ lab.lab_name }}
+                            </h5>
+                        </div>
+                    </div>
+                    <span class="badge bg-info-subtle text-info fs-6">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        {{ lab.date_of_conduct|date:"d M Y" }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Lab Name</small>
+                        <p class="fw-semibold mb-0">{{ lab.lab_name }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Date of Conduct</small>
+                        <p class="fw-semibold mb-0">{{ lab.date_of_conduct|date:"d M Y" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Total Questions</small>
+                        <p class="fw-semibold mb-0">{{ questions.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questions List -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <h6 class="mb-0">
+                    <i class="bi bi-list-ol me-2 text-warning"></i>
+                    Questions
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if questions %}
+                <div class="list-group list-group-flush">
+                    {% for question in questions %}
+                    <div class="list-group-item border-0 px-0 py-3">
+                        <div class="d-flex align-items-start">
+                            <span class="badge bg-primary rounded-circle me-3 d-flex align-items-center justify-content-center"
+                                  style="width: 32px; height: 32px; flex-shrink: 0;">
+                                {{ question.question_number }}
+                            </span>
+                            <p class="mb-0">{{ question.question_text }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">No questions found for this lab.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ student.name }} — Details{% endblock %}
+{% block page_title %}Student Details{% endblock %}
+
+{% block content %}
+<!-- Student Info -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-0 pt-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary btn-sm me-3">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle me-2 text-primary"></i>
+                        {{ student.name }}
+                    </h5>
+                    <small class="text-muted">{{ student.roll_no }} · {{ student.subject }} · {{ student.semester_year }} · {{ student.branch }}</small>
+                </div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary fs-6">{{ student.roll_no }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned Labs & Marks -->
+{% if experiment_data %}
+    {% for item in experiment_data %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-transparent border-0 pt-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="bi bi-journal-code me-2 text-success"></i>
+                    {{ item.experiment.lab.lab_name }}
+                </h6>
+                <span class="badge bg-info-subtle text-info">
+                    {{ item.experiment.lab.date_of_conduct }}
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-light border mb-3">
+                <strong>Assigned Question:</strong>
+                <span class="badge bg-warning-subtle text-warning me-1">Q{{ item.experiment.assigned_question.question_number }}</span>
+                {{ item.experiment.assigned_question.question_text }}
+            </div>
+
+            <form method="POST" class="marks-form">
+                {% csrf_token %}
+                <input type="hidden" name="lab_id" value="{{ item.experiment.lab.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-pencil me-1 text-primary"></i> Write Up
+                        </label>
+                        <input type="number" name="writeup_marks" class="form-control"
+                               step="0.01" min="0" placeholder="0.00"
+                               value="{% if item.marks %}{{ item.marks.writeup_marks }}{% endif %}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-code-slash me-1 text-success"></i> Execution
+                        </label>
+                        <input type="number" name="execution_marks" class="form-control"
+                               step="0.01" min="0" placeholder="0.00"
+                               value="{% if item.marks %}{{ item.marks.execution_marks }}{% endif %}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-mic me-1 text-warning"></i> Viva
+                        </label>
+                        <input type="number" name="viva_marks" class="form-control"
+                               step="0.01" min="0" placeholder="0.00"
+                               value="{% if item.marks %}{{ item.marks.viva_marks }}{% endif %}">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-circle me-1"></i>
+                            {% if item.marks %}Update{% else %}Save{% endif %} Marks
+                        </button>
+                    </div>
+                </div>
+
+                {% if item.marks %}
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="bi bi-clock-history me-1"></i>
+                        Total: <strong>{{ item.marks.total_marks }}</strong>
+                        · Last updated: {{ item.marks.last_updated|date:"d M Y, h:i A" }}
+                    </small>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-journal-x text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3 mb-0">No experiments assigned to this student yet.</p>
+            <p class="text-muted">
+                Go to <a href="{% url 'experiment_assign' %}">Experiment Assigning</a> to assign experiments.
+            </p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
